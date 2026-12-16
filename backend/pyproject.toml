@@ -1,0 +1,6 @@
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "integration: opt-in real Docker Lab PC integration tests (requires NETLAB_RUN_LAB_PC_INTEGRATION=1 and Docker)",
+]

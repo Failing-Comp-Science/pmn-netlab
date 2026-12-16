@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+.vite/
+
+# Environment & IDE
+.env
+.env.local
+.env.*.local
+!.env.example
+.vercel
+.DS_Store
+*.db
+*.sqlite*
+
+# User-supplied emulator images (never commit)
+docker/images/*.qcow2
+docker/images/*.img
+docker/images/*.vmdk
+docker/images/*.bin
+!docker/images/.gitkeep

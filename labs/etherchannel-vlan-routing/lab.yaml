@@ -1,0 +1,475 @@
+schema_version: 2
+
+metadata:
+  id: etherchannel-vlan-routing
+  title: EtherChannel + VLANs + Inter-VLAN routing
+  category: network
+  course: ccna-200-301
+  difficulty: intermediate
+  estimated_minutes: 60
+  objective: >-
+    Configure VLANs, an LACP EtherChannel trunk and inter-VLAN routing so that
+    hosts attached to different switches can communicate.
+  key_term: EtherChannel
+  key_term_tooltip: >-
+    Bundles multiple physical Ethernet links into a single logical interface
+    (Port-Channel) for increased bandwidth and link redundancy using LACP (802.3ad).
+  figure_caption: Figure 1 - Simulated EtherChannel, VLANs & Inter-VLAN Routing Lab Topology
+  scenario_description: >-
+    All eight simulated Lab PCs (PC1-PC8) start preconfigured with their planned
+    IPv4 addresses and default gateways, while switch host ports and uplinks start
+    unconfigured. Create VLANs 10 and 20, assign switch host ports to their access
+    VLANs, bundle Gi0/1-2 into an LACP Port-channel 1 trunk, enable SVIs and
+    ip routing on SW1, and ping between VLAN 20 hosts across the switches.
+  hints:
+    - Create VLAN 10 (SALES) and VLAN 20 (ENGINEERING) on both SW1 and SW2 before or after assigning host ports.
+    - Host ports start unassigned; configure both 'switchport mode access' and 'switchport access vlan <N>' on Fa0/1-3 (VLAN 10) and Fa0/4-5 (VLAN 20) on SW1, and Fa0/1-3 (VLAN 20) on SW2.
+    - Bundle Gi0/1 and Gi0/2 on SW1 and SW2 using LACP active/passive (channel-group 1 mode active) and set Port-channel 1 trunk allowed vlans 10,20.
+    - Enable ip routing on SW1 and configure SVI Vlan10 (192.168.10.1/24) and Vlan20 (192.168.20.1/24) with no shutdown.
+
+active_duration_seconds: 3600
+provisioning_timeout_seconds: 300
+expected_inter_switch_links: 2
+
+groups:
+  - id: vlan-10-left
+    label: vlan 10
+    color: slate
+    nodes:
+      - PC1
+      - PC2
+      - PC3
+  - id: vlan-20-left
+    label: vlan 20
+    color: slate
+    nodes:
+      - PC7
+      - PC8
+  - id: vlan-20-right
+    label: vlan 20
+    color: slate
+    nodes:
+      - PC4
+      - PC5
+      - PC6
+
+nodes:
+  - name: SW1
+    type: cisco_switch
+    image: simulated-l2-l3-switch
+    role: Simulated L3 Distribution Switch
+    logical_ports:
+      - FastEthernet0/1
+      - FastEthernet0/2
+      - FastEthernet0/3
+      - FastEthernet0/4
+      - FastEthernet0/5
+      - GigabitEthernet0/1
+      - GigabitEthernet0/2
+    x: 340
+    y: 255
+  - name: SW2
+    type: cisco_switch
+    image: simulated-l2-l3-switch
+    role: Simulated L2 Access Switch
+    logical_ports:
+      - FastEthernet0/1
+      - FastEthernet0/2
+      - FastEthernet0/3
+      - GigabitEthernet0/1
+      - GigabitEthernet0/2
+    x: 560
+    y: 255
+  - name: PC1
+    type: lab_pc
+    image: simulated-lab-pc
+    role: Simulated Lab PC
+    group: vlan-10-left
+    logical_ports: [nic0]
+    addressing:
+      ip: 192.168.10.11
+      prefix_len: 24
+      gateway: 192.168.10.1
+      target_vlan: 10
+    x: 170
+    y: 95
+  - name: PC3
+    type: lab_pc
+    image: simulated-lab-pc
+    role: Simulated Lab PC
+    group: vlan-10-left
+    logical_ports: [nic0]
+    addressing:
+      ip: 192.168.10.13
+      prefix_len: 24
+      gateway: 192.168.10.1
+      target_vlan: 10
+    x: 245
+    y: 95
+  - name: PC2
+    type: lab_pc
+    image: simulated-lab-pc
+    role: Simulated Lab PC
+    group: vlan-10-left
+    logical_ports: [nic0]
+    addressing:
+      ip: 192.168.10.12
+      prefix_len: 24
+      gateway: 192.168.10.1
+      target_vlan: 10
+    x: 205
+    y: 190
+  - name: PC7
+    type: lab_pc
+    image: simulated-lab-pc
+    role: Simulated Lab PC
+    group: vlan-20-left
+    logical_ports: [nic0]
+    addressing:
+      ip: 192.168.20.17
+      prefix_len: 24
+      gateway: 192.168.20.1
+      target_vlan: 20
+    x: 205
+    y: 350
+  - name: PC8
+    type: lab_pc
+    image: simulated-lab-pc
+    role: Simulated Lab PC
+    group: vlan-20-left
+    logical_ports: [nic0]
+    addressing:
+      ip: 192.168.20.18
+      prefix_len: 24
+      gateway: 192.168.20.1
+      target_vlan: 20
+    x: 205
+    y: 445
+  - name: PC4
+    type: lab_pc
+    image: simulated-lab-pc
+    role: Simulated Lab PC
+    group: vlan-20-right
+    logical_ports: [nic0]
+    addressing:
+      ip: 192.168.20.14
+      prefix_len: 24
+      gateway: 192.168.20.1
+      target_vlan: 20
+    x: 640
+    y: 95
+  - name: PC5
+    type: lab_pc
+    image: simulated-lab-pc
+    role: Simulated Lab PC
+    group: vlan-20-right
+    logical_ports: [nic0]
+    addressing:
+      ip: 192.168.20.15
+      prefix_len: 24
+      gateway: 192.168.20.1
+      target_vlan: 20
+    x: 715
+    y: 95
+  - name: PC6
+    type: lab_pc
+    image: simulated-lab-pc
+    role: Simulated Lab PC
+    group: vlan-20-right
+    logical_ports: [nic0]
+    addressing:
+      ip: 192.168.20.16
+      prefix_len: 24
+      gateway: 192.168.20.1
+      target_vlan: 20
+    x: 690
+    y: 195
+
+links:
+  - id: link-uplink-a
+    endpoints:
+      - node: SW1
+        port: GigabitEthernet0/1
+        display_label: Gi0/1
+      - node: SW2
+        port: GigabitEthernet0/1
+        display_label: Gi0/1
+    port_channel: Po1
+  - id: link-uplink-b
+    endpoints:
+      - node: SW1
+        port: GigabitEthernet0/2
+        display_label: Gi0/2
+      - node: SW2
+        port: GigabitEthernet0/2
+        display_label: Gi0/2
+    port_channel: Po1
+  - id: link-sw1-pc1
+    endpoints:
+      - node: SW1
+        port: FastEthernet0/1
+        display_label: Fa0/1
+      - node: PC1
+        port: nic0
+        display_label: nic0
+  - id: link-sw1-pc2
+    endpoints:
+      - node: SW1
+        port: FastEthernet0/2
+        display_label: Fa0/2
+      - node: PC2
+        port: nic0
+        display_label: nic0
+  - id: link-sw1-pc3
+    endpoints:
+      - node: SW1
+        port: FastEthernet0/3
+        display_label: Fa0/3
+      - node: PC3
+        port: nic0
+        display_label: nic0
+  - id: link-sw1-pc7
+    endpoints:
+      - node: SW1
+        port: FastEthernet0/4
+        display_label: Fa0/4
+      - node: PC7
+        port: nic0
+        display_label: nic0
+  - id: link-sw1-pc8
+    endpoints:
+      - node: SW1
+        port: FastEthernet0/5
+        display_label: Fa0/5
+      - node: PC8
+        port: nic0
+        display_label: nic0
+  - id: link-sw2-pc4
+    endpoints:
+      - node: SW2
+        port: FastEthernet0/1
+        display_label: Fa0/1
+      - node: PC4
+        port: nic0
+        display_label: nic0
+  - id: link-sw2-pc5
+    endpoints:
+      - node: SW2
+        port: FastEthernet0/2
+        display_label: Fa0/2
+      - node: PC5
+        port: nic0
+        display_label: nic0
+  - id: link-sw2-pc6
+    endpoints:
+      - node: SW2
+        port: FastEthernet0/3
+        display_label: Fa0/3
+      - node: PC6
+        port: nic0
+        display_label: nic0
+
+# Unused by the fixed educational simulator; left empty so inactive
+# real-runtime providers remain gated without blocking simulation sessions.
+runtime_port_mappings: {}
+
+# Minimum bootstrap configuration only (no target VLANs, LACP, trunks, SVIs, or routing)
+bootstrap_configs:
+  SW1: |
+    hostname SW1
+  SW2: |
+    hostname SW2
+
+targets:
+  vlans:
+    - id: 10
+      name: SALES
+    - id: 20
+      name: ENGINEERING
+  access_ports:
+    SW1.FastEthernet0/1: 10
+    SW1.FastEthernet0/2: 10
+    SW1.FastEthernet0/3: 10
+    SW1.FastEthernet0/4: 20
+    SW1.FastEthernet0/5: 20
+    SW2.FastEthernet0/1: 20
+    SW2.FastEthernet0/2: 20
+    SW2.FastEthernet0/3: 20
+  etherchannel:
+    id: 1
+    protocol: LACP
+    mode: active
+    members:
+      - SW1.GigabitEthernet0/1
+      - SW1.GigabitEthernet0/2
+      - SW2.GigabitEthernet0/1
+      - SW2.GigabitEthernet0/2
+    allowed_vlans:
+      - 10
+      - 20
+  routing:
+    router_node: SW1
+    ip_routing: true
+    svis:
+      - vlan: 10
+        ip: 192.168.10.1
+        prefix_len: 24
+      - vlan: 20
+        ip: 192.168.20.1
+        prefix_len: 24
+
+tasks:
+  - id: task-1
+    title: On SW1 and SW2, create VLAN 10 and VLAN 20.
+    checks:
+      - device: SW1
+        command: show vlan brief
+        regex: "^10\\s+\\S+\\s+active.*^20\\s+\\S+\\s+active"
+        flags: [MULTILINE, DOTALL]
+      - device: SW2
+        command: show vlan brief
+        regex: "^10\\s+\\S+\\s+active.*^20\\s+\\S+\\s+active"
+        flags: [MULTILINE, DOTALL]
+
+  - id: task-2
+    title: "Assign the host ports to their VLANs: on SW1, Fa0/1-3 to VLAN 10 and Fa0/4-5 to VLAN 20; on SW2, Fa0/1-3 to VLAN 20."
+    checks:
+      - device: SW1
+        command: show vlan brief
+        regex: "^10\\s+\\S+\\s+active"
+      - device: SW2
+        command: show vlan brief
+        regex: "^20\\s+\\S+\\s+active"
+
+  - id: task-3
+    title: On SW1 and SW2, bundle Gi0/1-2 into LACP Port-channel 1 and confirm both members are bundled (SU) with show etherchannel summary.
+    checks:
+      - device: SW1
+        command: show etherchannel summary
+        regex: "1\\s+Po1\\(SU\\)\\s+LACP"
+      - device: SW2
+        command: show etherchannel summary
+        regex: "1\\s+Po1\\(SU\\)\\s+LACP"
+
+  - id: task-4
+    title: Configure Port-channel 1 as an 802.1Q trunk that allows VLANs 10 and 20 on both switches, and verify it with show interfaces trunk.
+    checks:
+      - device: SW1
+        command: show interfaces trunk
+        regex: "Po1\\s+on\\s+802\\.1q\\s+trunking"
+      - device: SW2
+        command: show interfaces trunk
+        regex: "Po1\\s+on\\s+802\\.1q\\s+trunking"
+
+  - id: task-5
+    title: On SW1, enable inter-VLAN routing with the VLAN 10 and VLAN 20 SVIs (192.168.10.1/24 and 192.168.20.1/24), and verify with show ip route.
+    checks:
+      - device: SW1
+        command: show ip interface brief
+        regex: "^Vlan10\\s+192\\.168\\.10\\.1\\s+YES\\s+\\S+\\s+up\\s+up"
+      - device: SW1
+        command: show ip interface brief
+        regex: "^Vlan20\\s+192\\.168\\.20\\.1\\s+YES\\s+\\S+\\s+up\\s+up"
+      - device: SW1
+        command: show ip route
+        regex: "192\\.168\\.10\\.0/24.*Vlan10"
+
+  - id: task-6
+    title: "Verify end-to-end connectivity: from a VLAN 20 host on one switch, ping a VLAN 20 host on the other switch across the EtherChannel."
+    checks:
+      - device: PC7
+        command: ping 192.168.20.14
+        regex: "TTL=128"
+
+flag:
+  template: "NETLAB{ec_vlan_{hmac}}"
+  hmac_length: 12
+
+flag_release:
+  mode: cross_switch_same_vlan_ping
+
+# Internal reference solution only (never returned by public /api/labs endpoints)
+solution:
+  summary: >-
+    Order of operations: (1) VLANs and access ports on both switches, (2) Po1
+    and trunk on both switches, (3) SVIs and ip routing on SW1, (4) ping from
+    any VLAN 20 host on one switch to a VLAN 20 host on the other (for example
+    from PC7 to 192.168.20.14) to reach Task 6 and get the flag.
+  explanations:
+    SW1: >-
+      Step 1-3 (SW1): Creates VLANs 10 and 20, configures Fa0/1-3 (VLAN 10) and
+      Fa0/4-5 (VLAN 20) access ports, bundles Gi0/1-2 into LACP Port-channel1
+      trunk allowing VLANs 10 and 20, and configures SVI Vlan10/Vlan20 with ip routing.
+    SW2: >-
+      Step 1-2 (SW2): Creates VLANs 10 and 20, configures Fa0/1-3 access ports in
+      VLAN 20, bundles Gi0/1-2 into active LACP Port-channel1, and sets trunk allowed VLANs 10,20.
+  verification_explanation: >-
+    Step 4 (Verification): On PC7 (or any VLAN 20 host), ping a VLAN 20 host on
+    the peer switch (such as 192.168.20.14) to complete Task 6 and release the
+    flag, then verify routed PC1 connectivity (192.168.10.11), gateway, ARP, and routes.
+  verification: |
+    # On PC7:
+    ipconfig /all
+    ping 192.168.20.14
+    ping 192.168.10.11
+    ping 192.168.20.1
+    arp -a
+    route print
+    # On SW1 / SW2:
+    show etherchannel summary
+    show interfaces trunk
+    show ip route
+    show ip interface brief
+  configs:
+    SW1: |
+      enable
+      configure terminal
+      vlan 10
+       name SALES
+      vlan 20
+       name ENGINEERING
+      exit
+      interface range FastEthernet0/1 - 3
+       switchport mode access
+       switchport access vlan 10
+       spanning-tree portfast
+      interface range FastEthernet0/4 - 5
+       switchport mode access
+       switchport access vlan 20
+       spanning-tree portfast
+      interface range GigabitEthernet0/1 - 2
+       channel-group 1 mode active
+      interface Port-channel1
+       switchport trunk encapsulation dot1q
+       switchport mode trunk
+       switchport trunk allowed vlan 10,20
+      exit
+      ip routing
+      interface Vlan10
+       ip address 192.168.10.1 255.255.255.0
+       no shutdown
+      interface Vlan20
+       ip address 192.168.20.1 255.255.255.0
+       no shutdown
+      end
+      write memory
+    SW2: |
+      enable
+      configure terminal
+      vlan 10
+       name SALES
+      vlan 20
+       name ENGINEERING
+      exit
+      interface range FastEthernet0/1 - 3
+       switchport mode access
+       switchport access vlan 20
+       spanning-tree portfast
+      interface range GigabitEthernet0/1 - 2
+       channel-group 1 mode active
+      interface Port-channel1
+       switchport trunk encapsulation dot1q
+       switchport mode trunk
+       switchport trunk allowed vlan 10,20
+      end
+      write memory

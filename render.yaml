@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: pmn-netlab-backend
+    runtime: python
+    region: virginia
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: NETLAB_ENVIRONMENT
+        value: production
+      - key: NETLAB_RUNTIME_DRIVER
+        value: simulator
+      - key: NETLAB_CORS_ORIGINS
+        value: '["https://pmn-netlab-frontend.vercel.app"]'
+      - key: NETLAB_ACTIVE_DURATION_SECONDS
+        value: "3600"
+      - key: NETLAB_CLEANUP_RETENTION_SECONDS
+        value: "3600"
+      - key: NETLAB_MAX_CONCURRENT_SESSIONS
+        value: "50"
+      - key: NETLAB_TRUST_PROXY_HEADERS
+        value: "true"
+      - key: NETLAB_ANON_COOKIE_SECURE
+        value: "true"
+      - key: NETLAB_DATABASE_URL
+        sync: false
+      - key: NETLAB_MIGRATION_DATABASE_URL
+        sync: false
+      - key: NETLAB_FLAG_HMAC_SECRET
+        sync: false
+      - key: NETLAB_CRON_SECRET
+        sync: false

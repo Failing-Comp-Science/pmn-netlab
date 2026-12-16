@@ -1,0 +1,14 @@
+{
+  "regions": ["iad1"],
+  "functions": {
+    "app/main.py": {
+      "maxDuration": 30
+    }
+  },
+  "crons": [
+    {
+      "path": "/internal/cleanup",
+      "schedule": "0 0 * * *"
+    }
+  ]
+}

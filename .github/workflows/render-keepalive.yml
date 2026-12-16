@@ -1,0 +1,40 @@
+name: Render Backend Keep-Alive & Cleanup
+
+on:
+  schedule:
+    # Ping every 5 minutes so Render Free Web Service stays warm under its 15m idle window
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render backend health endpoint
+        env:
+          BACKEND_URL: ${{ vars.NETLAB_BACKEND_URL || 'https://pmn-netlab-backend.onrender.com' }}
+        run: |
+          set -euo pipefail
+          URL="${BACKEND_URL%/}/api/health"
+          RESP="$(curl -fsS --max-time 25 --retry 2 "$URL")"
+          echo "Health response: $RESP"
+          echo "$RESP" | grep -q '"status":"ok"'
+
+      - name: Run hourly expired-session cleanup (if cron secret configured)
+        env:
+          BACKEND_URL: ${{ vars.NETLAB_BACKEND_URL || 'https://pmn-netlab-backend.onrender.com' }}
+          CRON_SECRET: ${{ secrets.NETLAB_CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          MINUTE="$(date -u +%M)"
+          if [[ -z "${CRON_SECRET}" ]]; then
+            echo "NETLAB_CRON_SECRET not set; skipping /internal/cleanup"
+            exit 0
+          fi
+          if [[ "$((10#$MINUTE))" -lt 5 || "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            curl -fsS --max-time 25 -X POST \
+              -H "Authorization: Bearer ${CRON_SECRET}" \
+              "${BACKEND_URL%/}/internal/cleanup"
+          else
+            echo "Skipping cleanup until top of hour (minute=$MINUTE)"
+          fi

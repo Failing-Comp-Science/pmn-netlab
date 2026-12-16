@@ -1,0 +1,29 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - ./labs:/labs:ro
+      - ./docker/images:/images:ro
+    environment:
+      NETLAB_ENVIRONMENT: development
+      NETLAB_LABS_DIR: /labs
+      NETLAB_CORS_ORIGINS: '["http://localhost:5173","http://127.0.0.1:5173"]'
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      VITE_BACKEND_URL: http://backend:8000
+    depends_on:
+      - backend
