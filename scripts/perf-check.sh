@@ -2,7 +2,7 @@
 set -euo pipefail
 
 FRONTEND_URL="${FRONTEND_URL:-https://pmn-netlab-frontend.vercel.app}"
-BACKEND_URL="${BACKEND_URL:-https://pmn-netlab-backend.vercel.app}"
+BACKEND_URL="${BACKEND_URL:-https://pmn-netlab-backend.onrender.com}"
 LAB_ID="${LAB_ID:-etherchannel-vlan-routing}"
 SKIP_MUTATING="${SKIP_MUTATING:-${CI:-0}}"
 DIST_DIR="${DIST_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/frontend/dist}"
